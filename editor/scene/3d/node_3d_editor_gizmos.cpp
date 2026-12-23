@@ -255,6 +255,12 @@ void EditorNode3DGizmo::add_mesh(const Ref<Mesh> &p_mesh, const Ref<Material> &p
 void EditorNode3DGizmo::_update_bvh() {
 	ERR_FAIL_NULL(spatial_node);
 
+	// The BVH node only exists between create() and free(). create() updates it,
+	// so changes made before then (e.g. set_hidden() in get_gizmo()) aren't lost.
+	if (!valid) {
+		return;
+	}
+
 	if (hidden && !gizmo_plugin->is_selectable_when_hidden()) {
 		return;
 	}
